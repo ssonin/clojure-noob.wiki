@@ -49,7 +49,7 @@ user=> (in-ns 'cheese.analysis)
 ```
 
 ### refer
-Calling `refer` with a namespace symbol lets you refer to the corresponding namespace’s objects without having to use fully qualified symbols. It does this by updating the current namespace’s symbol/object map.
+You can refer to objects in other namespaces by using the fully qualified name. Calling `refer` with a namespace symbol lets you refer to the corresponding namespace’s objects without having to use fully qualified symbols. It does this by updating the current namespace’s symbol/object map.
 When you call `refer`, you can also pass it the filters `:only`, `:exclude`, and `:rename`. As the names imply, `:only` and `:exclude` restrict which symbol/var mappings get merged into the current namespace’s ns-map. `:rename` lets you use different symbols for the vars being merged in.
 The REPL automatically refers clojure.core within the user namespace. You can make your life easier by evaluating `(clojure.core/refer-clojure)` when you create a new namespace
 
