@@ -6,12 +6,22 @@ When you give Clojure a symbol like map:
 
 If you want to just use the symbol itself, and not the thing it refers to, you have to quote it. Quoting any Clojure form tells Clojure not to evaluate it but to treat it as data.
 ```clojure
+➊ inc
+; => #<core$inc clojure.core$inc@30132014>
+
+➋ 'inc
+; => inc
+```
+
+The primary tool in Clojure for storing objects is `def`:
+```clojure
 (def great-books ["East of Eden" "The Glass Bead Game"])
 ; => #'user/great-books
 
 great-books
 ; => ["East of Eden" "The Glass Bead Game"]
 ```
+
 This process is called _interning_ a var and it tells Clojure to:
 1. Update the current namespace’s map with the association between `great-books` and the var.
 2. Find a free storage shelf.
