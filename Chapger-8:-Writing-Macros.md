@@ -59,7 +59,7 @@ Differences with _simple quoting_:
 ```
 
 ### Unquote splicing
-When using syntax quoting if you merely unquote a list, what you get is the following:
+_Unquote splicing_ unwraps a seqable data structure, placing its contents directly within the enclosing syntax-quoted data structure. When using syntax quoting if you merely unquote a list, what you get is the following:
 ```clojure
 `(+ ~(list 1 2 3))
 ; => (clojure.core/+ (1 2 3))
@@ -70,14 +70,56 @@ Instead if you use unquote splicing, you get this:
 ; => (clojure.core/+ 1 2 3)
 ```
 
-The following macro throws:
+## Macro gotchas
+### Variable capture
+_Variable capture_ occurs when a macro introduces a binding that, unknown to the macro’s user, eclipses an existing binding:
 ```clojure
-(defmacro code-critic
-  [bad good]
-  `(do ~(map #(apply criticize-code %)
-             [["Great squid of Madrid, this is bad code:" bad]
-              ["Sweet gorilla of Manila, this is good code:" good]])))
+(def message "Good job!")
+(defmacro with-mischief
+  [& stuff-to-do]
+  `(let [message "Oh, big deal!"]
+     ~@stuff-to-do))
 
-(code-critic (1 + 1) (+ 1 1))
-; => NullPointerException
+(with-mischief
+  (println "Here's how I feel about that thing you did: " message))
+; Exception: Can't let qualified name: user/message
 ```
+
+To fix the exception the `gensym` function can be used. It produces unique symbols on each successive call:
+```clojure
+(defmacro without-mischief
+  [& stuff-to-do]
+  (let [macro-message (gensym 'message)]
+    `(let [~macro-message "Oh, big deal!"]
+       ~@stuff-to-do
+       (println "I still need to say: " ~macro-message))))
+```
+
+_Auto-gensym_ is a more concise and convenient way to use `gensym`:
+```clojure
+`(let [name# "Oioi"] name#)
+; => (clojure.core/let [name__2517__auto__ "Oioi"] name__2517__auto__)
+```
+
+### Double evaluation
+_Double evaluation_ occurs when a form passed to a macro as an argument gets evaluated more than once:
+```clojure
+(defmacro report
+  [to-try]
+  `(if ~to-try
+     (println (quote ~to-try) "was successful:" ~to-try)
+     (println (quote ~to-try) "was not successful:" ~to-try)))
+```
+
+In the example abouve to-try is evaluated twice. Instead it should be placed in a `let` expression, so that it's only evaluated once and the result is bound to an auto-gensym’d symbol:
+```clojure
+(defmacro report
+  [to-try]
+  `(let [result# ~to-try]
+     (if result#
+       (println (quote ~to-try) "was successful:" result#)
+       (println (quote ~to-try) "was not successful:" result#))))
+```
+
+### Macro infection
+Another subtle pitfall of using macros is that you can end up having to write more and more of them to get anything done. This is a consequence of the fact that macro expansion happens before evaluation.
