@@ -15,4 +15,20 @@ Values don’t act on each other. Change only occurs when:
 To handle this sort of change, Clojure uses _reference_ types. Reference types let you manage identities in Clojure.
 
 ## Atoms
-_Atoms_ are a reference type that provides a way to manage shared, synchronous, independent state. You create an atom with `atom`, and can access its state with `deref/@`.
+_Atoms_ are a reference type that provides a way to manage shared, synchronous, independent state. You create an atom with `atom`, and can access its state with `deref/@`. To change the value of an atom, you can use `swap!`. Changes to atoms are always free of race conditions.
+
+As with all reference types, the intended use of atom is to hold one of Clojure’s immutable data structures. You change the value by applying a function to the old value. This is done in an atomic manner by `swap!`. Internally, `swap!` reads the current value, applies the function to it, and attempts to `compare-and-set!` it in. Since another thread may have changed the value in the intervening time, it may have to retry, and does so in a spin loop. The net effect is that the value will always be the result of the application of the supplied function to a current value, atomically. However, because the function might be called multiple times, it must be free of side effects.
+
+To update the atom without checking its current state `reset!` function can be used.
+
+Atoms are an efficient way to represent some state that will never need to be coordinated with any other, and for which you wish to make synchronous changes (unlike agents, which are similarly independent but asynchronous). A typical usage might be for memoization:
+```clojure
+(defn memoize [f]
+  (let [mem (atom {})]
+    (fn [& args]
+      (if-let [e (find @mem args)]
+        (val e)
+        (let [ret (apply f args)]
+          (swap! mem assoc args ret)
+          ret)))))
+```
