@@ -35,4 +35,19 @@ Atoms are an efficient way to represent some state that will never need to be co
         (let [ret (apply f args)]
           (swap! mem assoc args ret)
           ret)))))
+
+(defn fib [n]
+  (if (<= n 1)
+    n
+    (+ (fib (dec n)) (fib (- n 2)))))
+
+(time (fib 35))
+; user=> "Elapsed time: 941.445 msecs"
+
+(def fib (memoize fib))
+
+(time (fib 35))
+
+; user=> "Elapsed time: 0.044 msecs"
 ```
+
