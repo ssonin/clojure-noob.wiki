@@ -12,7 +12,11 @@ Values don’t act on each other. Change only occurs when:
 1. a process generates a new value;
 2. the identity is associated with the new value.
 
-To handle this sort of change, Clojure uses _reference_ types. Reference types let you manage identities in Clojure.
+To handle this sort of change, Clojure uses _reference_ types. Clojure is a practical language that recognises the occasional need to maintain a persistent reference to a changing value and provides 4 distinct mechanisms for doing so in a controlled manner:
+* Atoms
+* Refs
+* Vars
+* Agents
 
 ## Atoms
 _Atoms_ are a reference type that provides a way to manage shared, synchronous, independent state. You create an atom with `atom`, and can access its state with `deref/@`. To change the value of an atom, you can use `swap!`. Changes to atoms are always free of race conditions.
