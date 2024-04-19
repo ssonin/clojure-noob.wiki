@@ -51,3 +51,33 @@ Atoms are an efficient way to represent some state that will never need to be co
 ; user=> "Elapsed time: 0.044 msecs"
 ```
 
+### Watches
+A _watch_ is a function that takes four arguments:
+* a key
+* the reference being watched
+* its previous state
+* its new state
+
+You can register a watch with `add-watch` function. Any number of watches can be added to a reference type.
+
+### Validators
+_Validators_ let you specify what states are allowable for a reference. When you add a validator to a reference, the reference is modified so that, whenever it’s updated, it will call this validator with the value returned from the update function as its argument. If the validator fails by returning false or throwing an exception, the reference won’t change to point to the new value.
+
+You can attach a validator during atom creation:
+```clojure
+(def cell
+  (atom
+    {:width 10 :height 20}
+    :validator (fn [{:keys [width]}] (< width 100))))
+
+(swap! cell update-in [:width] 30)
+
+; user=> Invalid reference state
+```
+
+## Refs
+_Refs_ (transactional references) ensure safe _shared_ use of mutable storage locations via a [software transactional memory](https://en.wikipedia.org/wiki/Software_transactional_memory) system. Refs are bound to a single storage location for their lifetime, and only allow mutation of that location to occur within a transaction. Clojure transactions ensure that all actions on Refs are atomic, consistent, and isolated. Atomic means that every change to Refs made within a transaction occurs or none do. Consistent means that each new value can be checked with a validator function before allowing the transaction to commit. Isolated means that no transaction sees the effects of any other transaction while it is running. Another feature common to STMs is that, should a transaction have a conflict while running, it is automatically retried.
+
+You modify refs using `alter`, and you must use `alter` within a transaction. `dosync` initiates a transaction and defines its extent; you put all transaction operations in its body.
+
+## Vars
