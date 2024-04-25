@@ -104,3 +104,5 @@ user=> (binding [x 2 y 3]
 user=> (+ x y)
 2
 ```
+Bindings created with `binding` cannot be seen by any other thread.
+
