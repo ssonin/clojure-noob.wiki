@@ -81,3 +81,26 @@ _Refs_ (transactional references) ensure safe _shared_ use of mutable storage lo
 You modify refs using `alter`, and you must use `alter` within a transaction. `dosync` initiates a transaction and defines its extent; you put all transaction operations in its body.
 
 ## Vars
+_Vars_ provide a mechanism to refer to a mutable storage location that can be dynamically rebound (to a new storage location) on a per-thread basis. Every Var can (but needn’t) have a root binding, which is a binding that is shared by all threads that do not have a per-thread binding. Thus, the value of a Var is the value of its per-thread binding, or, if it is not bound in the thread requesting the value, the value of the root binding, if any.
+The special form def creates (and [interns](https://clojure.org/reference/vars#interning)) a Var. If the Var did not already exist and no initial value is supplied, the var is unbound:
+```clojure
+user=> (def x)
+#'user/x
+user=> x
+#object[clojure.lang.Var$Unbound 0x14008db3 "Unbound: #'user/x"]
+```
+
+By default Vars are static, but can be marked as dynamic to allow per-thread bindings via the macro `binding`. Within each thread they obey a stack discipline:
+```clojure
+user=> (def ^:dynamic x 1)
+user=> (def ^:dynamic y 1)
+user=> (+ x y)
+2
+
+user=> (binding [x 2 y 3]
+         (+ x y))
+5
+
+user=> (+ x y)
+2
+```
