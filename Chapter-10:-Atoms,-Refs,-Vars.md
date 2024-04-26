@@ -117,3 +117,12 @@ Some Clojure concurrency functions provide _binding conveyance_, which allows th
 ### (set! var-symbol expr)
 Assignment special form `set!` allows to set dynamic vars that have been bound. The value of the var’s current thread binding is set to the value of `expr`. Currently, it is an error to attempt to set the root binding of a var using `set!`, i.e. var assignments are thread-local. In all cases the value of `expr` is returned.
 
+### Altering the Var Root
+When you create a new var, the initial value that you supply is its _root_:
+```clojure
+(def power-source "hair")
+```
+
+`(alter-var-root v f & args)` function permanently modifies the root of a var by applying `f` to its current value plus any args.
+
+`(with-redefs bindings & body)` function temporarily redefines a var while executing the `body`. Because it has has such far-reaching effects, it should only be used during testing.
