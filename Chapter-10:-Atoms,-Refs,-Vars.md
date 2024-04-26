@@ -123,6 +123,6 @@ When you create a new var, the initial value that you supply is its _root_:
 (def power-source "hair")
 ```
 
-`(alter-var-root v f & args)` function permanently modifies the root of a var by applying `f` to its current value plus any args.
+`(alter-var-root v f & args)` function _permanently_ modifies the root of a var by applying `f` to its current value plus any args.
 
-`(with-redefs bindings & body)` function temporarily redefines a var while executing the `body`. Because it has has such far-reaching effects, it should only be used during testing.
+`(with-redefs bindings & body)` function _temporarily_ redefines a var while executing the `body`. Because it has has such far-reaching effects, it should only be used during testing.
