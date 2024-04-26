@@ -82,7 +82,7 @@ You modify refs using `alter`, and you must use `alter` within a transaction. `d
 
 ## Vars
 _Vars_ provide a mechanism to refer to a mutable storage location that can be dynamically rebound (to a new storage location) on a per-thread basis. Every Var can (but needn’t) have a root binding, which is a binding that is shared by all threads that do not have a per-thread binding. Thus, the value of a Var is the value of its per-thread binding, or, if it is not bound in the thread requesting the value, the value of the root binding, if any.
-The special form def creates (and [interns](https://clojure.org/reference/vars#interning)) a Var. If the Var did not already exist and no initial value is supplied, the var is unbound:
+The special form `def` creates (and [interns](https://clojure.org/reference/vars#interning)) a Var. If the Var did not already exist and no initial value is supplied, the var is unbound:
 ```clojure
 user=> (def x)
 #'user/x
@@ -105,4 +105,15 @@ user=> (+ x y)
 2
 ```
 Bindings created with `binding` cannot be seen by any other thread.
+
+### Binding conveyance
+Some Clojure concurrency functions provide _binding conveyance_, which allows the current set of dynamic bindings to be conveyed to another thread for the purpose of continuing work asynchronously with the same environment. This functionality is provided by [future](https://clojure.github.io/clojure/clojure.core-api.html#clojure.core/future), [send](https://clojure.github.io/clojure/clojure.core-api.html#clojure.core/send), [send-off](https://clojure.github.io/clojure/clojure.core-api.html#clojure.core/send-off), and [pmap](https://clojure.github.io/clojure/clojure.core-api.html#clojure.core/pmap).
+```clojure
+(def ^:dynamic *num* 1)
+(binding [*num* 2] (future (println *num*)))
+;; prints "2", not "1"
+```
+
+### (set! var-symbol expr)
+Assignment special form `set!` allows to set dynamic vars that have been bound. The value of the var’s current thread binding is set to the value of `expr`. Currently, it is an error to attempt to set the root binding of a var using `set!`, i.e. var assignments are thread-local. In all cases the value of `expr` is returned.
 
